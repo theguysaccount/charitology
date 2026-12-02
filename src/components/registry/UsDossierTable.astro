@@ -30,7 +30,7 @@ const { items, caption, showState = true, showNtee = true } = Astro.props;
         const p = d.periods[0];
         return (
           <tr>
-            <th scope="row"><a href={url(usDossierPath(d.ein))}>{d.name}</a><span class="rw-sub">EIN {einLabel(d.ein)}</span></th>
+            <th scope="row"><a href={url(usDossierPath(d.ein))} data-vital-event="offer_clicked">{d.name}</a><span class="rw-sub">EIN {einLabel(d.ein)}</span></th>
             <td>{showState ? [d.city, d.state].filter(Boolean).join(', ') || 'Not supplied' : d.city ?? 'Not supplied'}</td>
             {showNtee && <td>{d.ntee ?? 'None'}</td>}
             <td>{monthLabel(p.taxPeriod)}</td>

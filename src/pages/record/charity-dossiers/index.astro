@@ -1,5 +1,6 @@
 ---
 import Entry from '../../../layouts/Entry.astro';
+import CharityAlertsForm from '../../../components/CharityAlertsForm.astro';
 import Faq from '../../../components/registry/Faq.astro';
 import '../../../styles/registry-wave1.css';
 import { absolute, url } from '../../../lib/site';
@@ -211,4 +212,7 @@ const sources = [
   </ul>
 
   <Faq faqs={faqs} />
+  <div style="margin-top: 2rem;">
+    <CharityAlertsForm context="dossiers" headingTag="h3" />
+  </div>
 </Entry>

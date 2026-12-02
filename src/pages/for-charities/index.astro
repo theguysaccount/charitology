@@ -35,7 +35,7 @@ const groups = [
 }[];
 ---
 <Base title="For charities" description="A workspace, practical tools and sourced directories for people running charities.">
-  <header class="page-head"><div class="wrap"><Crumbs items={[{label:'For charities'}]} /><span class="eyebrow">For the people doing the work</span><h1>More room for the mission.</h1><p class="lede">Keep track of the work, find useful resources and build a clearer path from activity to learning. Start with a local browser tool or use the shared OS to coordinate your team.</p><div class="charity-actions"><a class="btn" href={url("/for-charities/start/")}>Start with one job</a><a class="btn btn-ghost" href={url("/for-charities/collaborate/")}>Discuss a practical problem</a><a class="btn btn-ghost" href={url("/for-charities/website-pilots/") + "#shift-handoff-pilot"}>Try a shift handoff</a></div></div></header>
+  <header class="page-head"><div class="wrap"><Crumbs items={[{label:'For charities'}]} /><span class="eyebrow">For the people doing the work</span><h1>More room for the mission.</h1><p class="lede">Keep track of the work, find useful resources and build a clearer path from activity to learning. Start with a local browser tool or use the shared OS to coordinate your team.</p><div class="charity-actions"><a class="btn" href={url("/for-charities/start/")} data-vital-event="signup_started">Start with one job</a><a class="btn btn-ghost" href={url("/for-charities/collaborate/")} data-vital-event="offer_clicked">Discuss a practical problem</a><a class="btn btn-ghost" href={url("/for-charities/website-pilots/") + "#shift-handoff-pilot"} data-vital-event="offer_clicked">Try a shift handoff</a></div></div></header>
   <div class="wrap section-tight charity-catalog">
     <PageSections sections={groups} label="Browse resources for charities" />
     {groups.map(({ slug, text, symbol, cards }) => (
@@ -44,7 +44,7 @@ const groups = [
         <ul class="grid charity-cards" role="list">
           {cards.map(([title, description, path]) => (
             <li>
-              <a class="card" href={path.startsWith('https:') ? path : url(path)}>
+              <a class="card" href={path.startsWith('https:') ? path : url(path)} data-vital-event={path.startsWith('https:') || path === '/for-charities/start/' ? 'signup_started' : 'offer_clicked'}>
                 <SiteSymbol name={path.startsWith('https:') ? 'teamBoard' : pageIdentity(path).symbol} />
                 <h3>{title}</h3>
                 <p>{description}</p>

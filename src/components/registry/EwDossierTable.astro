@@ -27,7 +27,7 @@ const { items, caption } = Astro.props;
         const p = d.periods[0];
         return (
           <tr>
-            <th scope="row"><a href={url(ewDossierPath(d.number))}>{d.name}</a><span class="rw-sub">Charity number {d.number}</span></th>
+            <th scope="row"><a href={url(ewDossierPath(d.number))} data-vital-event="offer_clicked">{d.name}</a><span class="rw-sub">Charity number {d.number}</span></th>
             <td>{d.charityType ?? 'Not supplied'}</td>
             <td>{dayLabel(p.end)}</td>
             <td class="num">{p.grossIncome === null ? 'Not supplied' : gbp(p.grossIncome)}</td>

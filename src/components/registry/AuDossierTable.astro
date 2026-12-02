@@ -28,7 +28,7 @@ const { items, caption } = Astro.props;
         const p = d.periods[0];
         return (
           <tr>
-            <th scope="row"><a href={url(auDossierPath(d.abn))}>{d.name}</a><span class="rw-sub">ABN {d.abn}</span></th>
+            <th scope="row"><a href={url(auDossierPath(d.abn))} data-vital-event="offer_clicked">{d.name}</a><span class="rw-sub">ABN {d.abn}</span></th>
             <td>{[d.townCity, d.state].filter(Boolean).join(', ') || 'Not supplied'}</td>
             <td>{dayLabel(p.end)}</td>
             <td class="num">{p.totalRevenue === null ? 'Not supplied' : aud(p.totalRevenue)}</td>

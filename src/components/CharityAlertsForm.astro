@@ -1,0 +1,263 @@
+---
+interface Props {
+  context?: 'home' | 'dossiers' | 'coverage' | 'record';
+  headingTag?: 'h2' | 'h3';
+  heading?: string;
+  intro?: string;
+}
+
+const {
+  context = 'home',
+  headingTag = 'h2',
+  heading = 'Get verified charity registry & research alerts',
+  intro = 'Receive concise email updates when national charity registries refresh, new verified charity dossiers publish, or open donor and nonprofit tools ship. No ads, no list sharing, and no tracking cookies.',
+} = Astro.props;
+
+const Heading = headingTag;
+const formId = `charity-alerts-${context}`;
+---
+
+<section
+  id={context === 'home' ? 'charity-alerts' : `${formId}-section`}
+  class="ca-box"
+  aria-labelledby={`${formId}-heading`}
+  data-charity-alerts
+  data-context={context}
+>
+  <span class="eyebrow">Verified Registry Alerts · Free &amp; Cookieless</span>
+  <Heading id={`${formId}-heading`} class="ca-heading">{heading}</Heading>
+  <p class="ca-intro">{intro}</p>
+
+  <form class="ca-form" data-ca-form novalidate>
+    <div class="ca-row">
+      <div class="ca-field ca-field--email">
+        <label for={`${formId}-email`}>Email address</label>
+        <input
+          id={`${formId}-email`}
+          name="email"
+          type="email"
+          required
+          maxlength="180"
+          autocomplete="email"
+          inputmode="email"
+          placeholder="you@organization.org"
+          data-ca-email
+        />
+      </div>
+      <div class="ca-field ca-field--focus">
+        <label for={`${formId}-focus`}>Alert focus</label>
+        <select id={`${formId}-focus`} name="focus">
+          <option value="Verified charity registry & dossier updates">Registry &amp; dossier updates</option>
+          <option value="Free charity tools, credits & Charity OS">Free charity tools &amp; grants</option>
+          <option value="Donor research, open datasets & API releases">Research, datasets &amp; API</option>
+          <option value="All Charitology updates">All Charitology updates</option>
+        </select>
+      </div>
+      <div class="ca-submit-wrap">
+        <button type="submit" class="btn ca-submit" data-ca-submit>
+          Subscribe to alerts
+        </button>
+      </div>
+    </div>
+
+    <div class="ca-hp" aria-hidden="true">
+      <label for={`${formId}-company-website`}>Company website</label>
+      <input
+        id={`${formId}-company-website`}
+        name="company_website"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+      />
+    </div>
+
+    <p class="ca-status" role="status" aria-live="polite" data-ca-status></p>
+  </form>
+</section>
+
+<style>
+  .ca-box {
+    padding: clamp(1.25rem, 3vw, 1.85rem);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    max-width: 56rem;
+  }
+  .ca-heading {
+    margin-top: 0;
+    margin-bottom: 0.45rem;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  }
+  .ca-intro {
+    margin: 0 0 1.15rem;
+    color: var(--ink-2);
+    font-size: 0.96rem;
+    line-height: 1.55;
+    max-width: 66ch;
+  }
+  .ca-form {
+    position: relative;
+    display: grid;
+    gap: 0.65rem;
+    font-family: var(--font-sans);
+  }
+  .ca-row {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: 1fr;
+    align-items: end;
+  }
+  @media (min-width: 720px) {
+    .ca-row {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.1fr) auto;
+    }
+  }
+  .ca-field {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+  .ca-field label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ca-field input,
+  .ca-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.94rem;
+  }
+  .ca-submit-wrap {
+    display: flex;
+  }
+  .ca-submit {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  @media (max-width: 719px) {
+    .ca-submit {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+  .ca-hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ca-status {
+    margin: 0;
+    min-height: 1.5em;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--good-text);
+  }
+  .ca-status[data-state='error'] {
+    color: var(--critical);
+  }
+</style>
+
+<script>
+  declare global {
+    interface Window {
+      vital?: { track?: (event: string, path?: string, meta?: unknown) => void };
+      rsioConnect?: { submit?: (payload: Record<string, unknown>) => Promise<Response> };
+    }
+  }
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-charity-alerts]')) {
+    if (box.dataset.mounted) continue;
+    box.dataset.mounted = 'true';
+    const form = box.querySelector<HTMLFormElement>('[data-ca-form]');
+    const emailInput = box.querySelector<HTMLInputElement>('[data-ca-email]');
+    const status = box.querySelector<HTMLElement>('[data-ca-status]');
+    const submitBtn = box.querySelector<HTMLButtonElement>('[data-ca-submit]');
+    const context = box.dataset.context ?? 'home';
+    if (!form || !emailInput || !status || !submitBtn) continue;
+
+    let started = false;
+    emailInput.addEventListener('focus', () => {
+      if (started) return;
+      started = true;
+      window.vital?.track?.('signup_started', window.location.pathname);
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const fd = new FormData(form);
+      const email = String(fd.get('email') ?? '').trim();
+      const focus = String(fd.get('focus') ?? 'Verified charity registry & dossier updates').trim();
+      const honeypot = String(fd.get('company_website') ?? '').trim();
+
+      if (honeypot) {
+        status.dataset.state = 'ok';
+        status.textContent = 'Alert request recorded.';
+        form.reset();
+        return;
+      }
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.dataset.state = 'error';
+        status.textContent = 'Please enter a valid email address to subscribe to verified registry alerts.';
+        emailInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      status.dataset.state = 'pending';
+      status.textContent = 'Registering your alert request…';
+
+      const payload = {
+        email,
+        company_website: honeypot,
+        topic: `[Charitology Alerts · ${context}] ${focus}`,
+        message: `Alert focus: ${focus}\nContext: ${context}\nPage: ${window.location.pathname}`,
+        captureMethod: 'charity_alerts_form',
+      };
+
+      try {
+        let res: Response;
+        if (typeof window.rsioConnect?.submit === 'function') {
+          res = await window.rsioConnect.submit(payload);
+        } else {
+          res = await fetch('https://rsio.org/api/intake', {
+            method: 'POST',
+            credentials: 'omit',
+            keepalive: true,
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: JSON.stringify({
+              sourceDomain: 'charitology.com',
+              sourcePath: window.location.pathname,
+              sourceUrl: window.location.href,
+              pageTitle: document.title,
+              ...payload,
+            }),
+          });
+        }
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        window.vital?.track?.('lead', window.location.pathname);
+        status.dataset.state = 'ok';
+        status.textContent = 'Subscribed — you will receive updates when verified charity registries and tools refresh.';
+        form.reset();
+      } catch {
+        status.dataset.state = 'error';
+        status.textContent = 'Could not register right now. Please try again shortly or subscribe via RSS (/feed.xml).';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+</script>

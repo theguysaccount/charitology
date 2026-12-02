@@ -81,6 +81,11 @@ const { id = "newsletter-signup" } = Astro.props;
   </p>
 </section>
 <script>
+  declare global {
+    interface Window {
+      vital?: { track?: (event: string, path?: string, meta?: unknown) => void };
+    }
+  }
   for (const form of document.querySelectorAll<HTMLFormElement>(
     "[data-letter-signup]",
   )) {
@@ -88,6 +93,13 @@ const { id = "newsletter-signup" } = Astro.props;
       'button[type="submit"]',
     )!;
     const status = form.querySelector<HTMLElement>(".letter-status")!;
+    const emailInput = form.querySelector<HTMLInputElement>('input[type="email"]');
+    let started = false;
+    emailInput?.addEventListener("focus", () => {
+      if (started) return;
+      started = true;
+      window.vital?.track?.("signup_started", window.location.pathname);
+    });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (button.disabled) return;
@@ -107,6 +119,7 @@ const { id = "newsletter-signup" } = Astro.props;
               ? data.message
               : "The request could not be completed. Please try again.",
           );
+        window.vital?.track?.("lead", window.location.pathname);
         status.textContent =
           typeof data.message === "string"
             ? data.message

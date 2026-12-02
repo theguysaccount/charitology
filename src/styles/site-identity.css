@@ -88,6 +88,11 @@ a.card > .site-symbol {
   display: var(--list-mark, none);
 }
 
+/* Reserve the 1em destination mark slot for link-led list items before /site-identities.css arrives asynchronously. */
+:where(main :is(li > a[href]:first-child, li > p:first-child > a[href]:first-child):is(a:not([class]), a.ext):not(:has(> :is(.site-symbol, .identity-code, .pnum, .numeral, .pin-num)))):not(:where(.sources li > a:first-child))::before {
+  display: var(--list-mark, inline-block);
+}
+
 .nav > a::before {
   --symbol-size: 0.95em;
   margin-inline-end: 0.32em;

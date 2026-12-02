@@ -23,7 +23,7 @@ const states = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD M
           {states.map(state => <option value={state}>{state}</option>)}
         </select>
       </div>
-      <button class="btn" type="submit">Search public registry</button>
+      <button class="btn" type="submit" data-vital-event="tool_used">Search public registry</button>
       <button class="btn btn-ghost" type="button" data-irs-clear>Clear results</button>
     </div>
     <p class="hint" id={`${id}-hint`}>
@@ -34,8 +34,8 @@ const states = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD M
   </form>
   <p data-irs-status role="status" aria-live="polite">No registry data is downloaded until you press Search public registry.</p>
   <div class="btn-row">
-    <button type="button" class="btn btn-ghost btn-small" data-irs-json disabled>Export results JSON</button>
-    <button type="button" class="btn btn-ghost btn-small" data-irs-csv disabled>Export results CSV</button>
+    <button type="button" class="btn btn-ghost btn-small" data-irs-json data-vital-event="tool_used" disabled>Export results JSON</button>
+    <button type="button" class="btn btn-ghost btn-small" data-irs-csv data-vital-event="tool_used" disabled>Export results CSV</button>
   </div>
   <ol data-irs-results class="registry-results" data-site-symbol="fileSearch" aria-label="Public IRS registry matches"></ol>
   <details class="registry-sources">

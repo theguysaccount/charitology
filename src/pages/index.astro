@@ -2,6 +2,7 @@
 import SiteSymbol from '../components/SiteSymbol.astro';
 import { depthSymbols } from '../lib/list-identities';
 import Base from '../layouts/Base.astro';
+import CharityAlertsForm from '../components/CharityAlertsForm.astro';
 import Seal from '../components/Seal.astro';
 import SystemMap from '../components/SystemMap.astro';
 import { EVIDENCE, DEPTH } from '../lib/labels';
@@ -49,24 +50,24 @@ const giving = figures.usGiving;
           money goes, deserves careful study. Charitology brings those questions into one open project.
         </p>
         <div class="btn-row hero-actions">
-          <a class="btn" href={url('/diagnosis/')}>Read the diagnosis</a>
-          <a class="btn btn-ghost" href={url('/record/charity-index/coverage/')}>Explore Charity Index</a>
-          <a class="btn btn-ghost" href={url('/tools/public-api/')}>Public API &amp; MCP</a>
+          <a class="btn" href={url('/diagnosis/')} data-vital-event="offer_clicked">Read the diagnosis</a>
+          <a class="btn btn-ghost" href={url('/record/charity-index/coverage/')} data-vital-event="offer_clicked">Explore Charity Index</a>
+          <a class="btn btn-ghost" href={url('/tools/public-api/')} data-vital-event="offer_clicked">Public API &amp; MCP</a>
         </div>
         <nav class="hero-quicklinks" aria-label="Direct entry points">
-          <a href={url('/record/charity-index/coverage/')}>
+          <a href={url('/record/charity-index/coverage/')} data-vital-event="offer_clicked">
             <strong>Global Charity Index</strong>
             <span>{jurisdictionCount} jurisdictions · {totalRegistryRecords} records</span>
           </a>
-          <a href={url('/diagnosis/missing-feedback-loop/')}>
+          <a href={url('/diagnosis/missing-feedback-loop/')} data-vital-event="offer_clicked">
             <strong>C01: Missing Feedback Loop</strong>
             <span>15 conditions of the charity system</span>
           </a>
-          <a href={url('/tools/public-api/')}>
+          <a href={url('/tools/public-api/')} data-vital-event="offer_clicked">
             <strong>Public JSON API &amp; MCP</strong>
             <span>42 open endpoints · CC BY 4.0</span>
           </a>
-          <a href={url('/for-charities/free/')}>
+          <a href={url('/for-charities/free/')} data-vital-event="offer_clicked">
             <strong>Free Charity Resources</strong>
             <span>{freeProgramCount} verified software &amp; credit offers</span>
           </a>
@@ -85,10 +86,10 @@ const giving = figures.usGiving;
     <div class="wrap">
       <p class="eyebrow">Start with the question you bring</p>
       <div class="starting-grid">
-        <a href={url('/for-charities/start/')}><span>Run a charity</span><strong>Make the next task clearer.</strong><small>Choose one job and review a practical first-week plan.</small></a>
-        <a href={url('/tools/values-compass/')}><span>Plan your giving</span><strong>Find your questions.</strong><small>Explore your values, uncertainty and giving choices.</small></a>
-        <a href={url('/diagnosis/')}><span>Study the system</span><strong>Inspect the diagnosis.</strong><small>Follow the evidence, hypotheses and open problems.</small></a>
-        <a href={url('/learn/')}><span>Teach or gather</span><strong>Bring a lesson to a group.</strong><small>Use editable class, university and club materials.</small></a>
+        <a href={url('/for-charities/start/')} data-vital-event="signup_started"><span>Run a charity</span><strong>Make the next task clearer.</strong><small>Choose one job and review a practical first-week plan.</small></a>
+        <a href={url('/tools/values-compass/')} data-vital-event="offer_clicked"><span>Plan your giving</span><strong>Find your questions.</strong><small>Explore your values, uncertainty and giving choices.</small></a>
+        <a href={url('/diagnosis/')} data-vital-event="offer_clicked"><span>Study the system</span><strong>Inspect the diagnosis.</strong><small>Follow the evidence, hypotheses and open problems.</small></a>
+        <a href={url('/learn/')} data-vital-event="offer_clicked"><span>Teach or gather</span><strong>Bring a lesson to a group.</strong><small>Use editable class, university and club materials.</small></a>
       </div>
     </div>
   </nav>
@@ -232,7 +233,7 @@ const giving = figures.usGiving;
       <div class="field-grid">
         {
           field.map((f) => (
-            <a class="card field-card" href={url(`/${f.key}/`)}>
+            <a class="card field-card" href={url(`/${f.key}/`)} data-vital-event="offer_clicked">
               <span class="field-total">{f.total}</span>
               <h3>{f.title}</h3>
               <p>{f.text}</p>
@@ -256,7 +257,7 @@ const giving = figures.usGiving;
       <div class="grid">
         {
           ecosystem.instruments.map((i) => (
-            <a class="card" href={i.url}>
+            <a class="card" href={i.url} data-vital-event="offer_clicked">
               <span class="eyebrow eco-role">{i.role}</span>
               <h3>{i.name}</h3>
               <p>{i.summary}</p>
@@ -287,6 +288,12 @@ const giving = figures.usGiving;
     </div>
   </section>
 
+  <section class="section">
+    <div class="wrap">
+      <CharityAlertsForm context="home" />
+    </div>
+  </section>
+
   <section class="section join">
     <div class="wrap join-grid">
       <div>
@@ -297,8 +304,8 @@ const giving = figures.usGiving;
           is a file anyone can improve.
         </p>
         <div class="btn-row">
-          <a class="btn" href={url('/contribute/')}>Start contributing</a>
-          <a class="btn btn-ghost" href={SITE.repo}>See the source on GitHub</a>
+          <a class="btn" href={url('/contribute/')} data-vital-event="signup_started">Start contributing</a>
+          <a class="btn btn-ghost" href={SITE.repo} data-vital-event="offer_clicked">See the source on GitHub</a>
         </div>
       </div>
       <ul class="roles" role="list">

@@ -96,20 +96,20 @@ const deviceIncidents = incidents.map(v => ({ id: v.incident.id, checkedAt: v.in
       {projection.coverage.accessibilityChecks.length > 0 && <><h3>Source access checks retained</h3><ul>{projection.coverage.accessibilityChecks.map(p => <li><a href={sourceHref(p.id, p.version)}>{pinText(p)}</a></li>)}</ul></>}
     </details>
 
-    <form class="dd-filters" data-dd-filters hidden aria-label="Filter only this edition">
+    <form class="dd-filters" data-dd-filters aria-label="Filter only this edition">
       <p class="dd-note">Filters stay within edition <code>{editionId}</code>. A shared link pins this edition; it never follows a later selected capture.</p>
       <label>Hazard<select data-dd-filter="hazard" disabled><option value="all">All hazards</option>{filters.hazards.map(v => <option value={v}>{v}</option>)}</select></label>
       <label>Sector<select data-dd-filter="sector" disabled><option value="all">All sectors</option>{filters.sectors.map(v => <option value={v}>{v}</option>)}</select></label>
       <label>Editorial placement<select data-dd-filter="placement" disabled><option value="all">Both placements</option><option value="follow-up">Follow-up</option><option value="archive">Archive</option></select></label>
       <label>Review as of capture<select data-dd-filter="review" disabled><option value="all">Both review states</option><option value="not-due-at-capture">Not due at capture</option><option value="review-overdue-at-capture">Overdue at capture</option></select></label>
       <label class="dd-search">Search this edition<input type="search" data-dd-filter="q" maxlength="120" autocomplete="off" disabled /></label>
-      <div class="dd-links"><button type="button" data-dd-reset disabled>Reset filters</button><a data-dd-share href={editionHref(editionId)}>Share this exact edition and filters</a><button type="button" data-dd-copy-share disabled>Copy exact edition link</button></div>
+      <div class="dd-links"><button type="button" data-dd-reset disabled>Reset filters</button><a data-dd-share href={editionHref(editionId)}>Share this exact edition and filters</a><button type="button" data-dd-copy-share disabled data-vital-event="tool_used">Copy exact edition link</button></div>
       <p role="status" aria-live="polite" data-dd-filter-status></p>
     </form>
     <p class="dd-note" data-dd-fragment-status role="status" aria-live="polite"></p>
     <a data-dd-exact-edition hidden>Open the exact edition named by this link</a>
-    <noscript><p class="dd-note">Scripts are unavailable. Every incident, source, date, limitation and history link below remains readable; use this exact edition’s links to share it.</p></noscript>
-    <div class="dd-device" data-dd-device hidden>
+    <noscript><style>.dd-filters,.dd-device{display:none!important}</style><p class="dd-note">Scripts are unavailable. Every incident, source, date, limitation and history link below remains readable; use this exact edition’s links to share it.</p></noscript>
+    <div class="dd-device" data-dd-device>
       <button type="button" data-dd-check-clock>Compare review deadlines with this device clock</button>
       <p class="dd-note">Optional display only. The device clock is not a verified current-time or source check and never changes the capture, its data or exports.</p>
       <p data-dd-device-status role="status" aria-live="polite"></p>

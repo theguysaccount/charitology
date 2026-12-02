@@ -29,7 +29,7 @@ const { items, caption } = Astro.props;
         const p = d.periods[0];
         return (
           <tr>
-            <th scope="row"><a href={url(caDossierPath(d.bn))}>{d.name}</a><span class="rw-sub">{d.bn}</span></th>
+            <th scope="row"><a href={url(caDossierPath(d.bn))} data-vital-event="offer_clicked">{d.name}</a><span class="rw-sub">{d.bn}</span></th>
             <td>{[d.city, d.province].filter(Boolean).join(', ') || 'Not supplied'}</td>
             <td>{d.category}</td>
             <td>{dayLabel(p.end)}</td>
