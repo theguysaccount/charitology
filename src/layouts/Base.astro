@@ -2,12 +2,11 @@
 import '../styles/fonts.css';
 import '../styles/global.css';
 import '../styles/site-identity.css';
-import frauncesLatinFont from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
-import sourceSerifLatinFont from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE, url } from '../lib/site';
 import { pageIdentity, type SymbolName } from '../lib/site-identities';
+import { sectionNavigation } from '../lib/section-navigation';
 import { buildStructuredData, type BreadcrumbInput } from '../lib/structured-data';
 
 interface Props {
@@ -27,6 +26,15 @@ const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tag
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const sitePath = Astro.url.pathname.slice(url('/').length - 1);
 const identity = pageIdentity(sitePath);
+const pageNavEntries = sectionNavigation[sitePath];
+const headingReserveCss = pageNavEntries?.length
+  ? pageNavEntries
+      .map(
+        ([id]) =>
+          `main[data-site-path="${sitePath}"] :is(h2,h3)[id="${id}"],main[data-site-path="${sitePath}"] :is(section,aside,div)[id="${id}"]>h2:first-of-type{--heading-mark:inline-block}`,
+      )
+      .join('')
+  : '';
 const structuredData = noindex
   ? []
   : buildStructuredData({
@@ -50,12 +58,12 @@ const ogVideo = Astro.url.pathname === url('/')
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preload" as="font" type="font/woff2" href={frauncesLatinFont} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={sourceSerifLatinFont} crossorigin />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="stylesheet" href={url('/site-identities.css')} />
+    {headingReserveCss && <style set:html={headingReserveCss} />}
+    <link rel="stylesheet" href={url('/site-identities.css')} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={url('/site-identities.css')} /></noscript>
     <link rel="icon" href={url('/favicon.ico')} sizes="16x16 32x32 48x48" />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={url('/favicon-32.png')} type="image/png" sizes="32x32" />
@@ -116,5 +124,56 @@ const ogVideo = Astro.url.pathname === url('/')
       <slot />
     </main>
     <Footer />
+    <script is:inline>
+      (() => {
+        const seen = new Set();
+        const trackOnce = (key, event, path) => {
+          if (seen.has(key)) return;
+          seen.add(key);
+          window.vital?.track?.(event, path || window.location.pathname);
+        };
+        const isInteractiveToolForm = (el) =>
+          Boolean(
+            el?.closest?.(
+              '#search-form, [data-irs-form], [data-directory] form, [data-free-directory] form, [data-coverage-filter], #cl-form, #ct-form, #ic-form, [data-org-form], [data-dd-filters], .tool form, form[role="search"]',
+            ),
+          );
+        document.addEventListener(
+          'submit',
+          (e) => {
+            const form = e.target;
+            if (form instanceof HTMLFormElement && isInteractiveToolForm(form)) {
+              trackOnce(`submit:${form.id || form.className || 'tool'}`, 'tool_used');
+            }
+          },
+          true,
+        );
+        document.addEventListener(
+          'change',
+          (e) => {
+            const target = e.target;
+            if (target instanceof HTMLElement && isInteractiveToolForm(target)) {
+              trackOnce(`change:${target.id || target.getAttribute('name') || 'filter'}`, 'tool_used');
+            }
+          },
+          true,
+        );
+        document.addEventListener(
+          'input',
+          (e) => {
+            const target = e.target;
+            if (
+              target instanceof HTMLInputElement &&
+              (target.type === 'search' || target.type === 'text') &&
+              target.value.trim().length >= 2 &&
+              isInteractiveToolForm(target)
+            ) {
+              trackOnce(`search:${target.id || target.name || 'q'}`, 'tool_used');
+            }
+          },
+          true,
+        );
+      })();
+    </script>
   </body>
 </html>

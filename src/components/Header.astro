@@ -31,7 +31,7 @@ const current = (href: string) => {
       {NAV.map((n) => <a href={url(n.href)} aria-current={current(n.href)}>{n.label}</a>)}
     </nav>
     <div class="header-tools">
-      <a class="icon-btn" href={url('/search/')} aria-label="Search" title="Search">
+      <a class="icon-btn" href={url('/search/')} aria-label="Search" title="Search" data-vital-event="tool_used">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5"></circle>
           <path d="M20 20l-4.2-4.2"></path>
@@ -51,10 +51,10 @@ const current = (href: string) => {
               <small>{n.note}</small>
             </a>
           ))}
-          <a href={url('/for-charities/start/')}>Start with one job<small>Practical steps for charity teams</small></a>
+          <a href={url('/for-charities/start/')} data-vital-event="signup_started">Start with one job<small>Practical steps for charity teams</small></a>
           <a href={url('/learn/')}>Teach and learn<small>Lessons, university routes and club materials</small></a>
           <a href={url('/manifesto/')}>Manifesto<small>Ten dollars</small></a>
-          <a href={url('/contribute/')}>Contribute<small>Become a charitologist</small></a>
+          <a href={url('/contribute/')} data-vital-event="signup_started">Contribute<small>Become a charitologist</small></a>
           <a href={url('/roadmap/')}>Full roadmap<small>All 66 original ideas and what comes next</small></a>
           <a href={SITE.repo} data-source-symbol="code">Charitology on GitHub<small>Source code and public issues</small></a>
         </nav>

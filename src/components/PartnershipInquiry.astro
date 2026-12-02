@@ -74,12 +74,15 @@ const defaultTopic =
       ></textarea>
     </div>
 
+    <div class="pi-hp" aria-hidden="true">
+      <label for={`pi-hp-${context}`}>Company website</label>
+      <input id={`pi-hp-${context}`} name="company_website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
     <div class="pi-actions">
       <button
         type="submit"
         class="btn"
-        data-vital-event="offer_clicked"
-        data-vital-label={`charitology_${context}_partnership_submit`}
         data-pi-submit
       >
         Send partnership inquiry
@@ -179,11 +182,22 @@ const defaultTopic =
   .pi-status[data-state='error'] {
     color: var(--critical);
   }
+  .pi-hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    pointer-events: none;
+  }
 </style>
 
 <script>
   declare global {
     interface Window {
+      vital?: {
+        track?: (event: string, path?: string, meta?: unknown) => void;
+      };
       rsioConnect?: {
         submit?: (payload: Record<string, unknown>) => Promise<Response>;
       };
@@ -200,6 +214,13 @@ const defaultTopic =
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const fd = new FormData(form);
+      const honeypot = String(fd.get('company_website') ?? '').trim();
+      if (honeypot) {
+        status.dataset.state = 'ok';
+        status.textContent = 'Inquiry received. Thank you — our team reviews institutional and nonprofit requests directly.';
+        form.reset();
+        return;
+      }
       const name = String(fd.get('name') ?? '').trim();
       const email = String(fd.get('email') ?? '').trim();
       const organization = String(fd.get('organization') ?? '').trim();
@@ -220,6 +241,7 @@ const defaultTopic =
         name,
         email,
         organization,
+        company_website: honeypot,
         topic: `[Charitology ${context}] ${topic}`,
         message: `Organization: ${organization}\nInquiry focus: ${topic}\nPage: ${window.location.pathname}\n\n${message}`,
         captureMethod: 'partnership_inquiry_form',
@@ -246,6 +268,7 @@ const defaultTopic =
         }
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        window.vital?.track?.('lead', window.location.pathname);
         status.dataset.state = 'ok';
         status.textContent = 'Inquiry received. Thank you — our team reviews institutional and nonprofit requests directly.';
         form.reset();

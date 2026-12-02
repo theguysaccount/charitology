@@ -13,7 +13,7 @@ const { entry, base } = Astro.props;
 const path = `${base}${entry.id}/`;
 ---
 
-<a class="card" id={`item-${entry.id}`} href={url(path)}>
+<a class="card" id={`item-${entry.id}`} href={url(path)} data-vital-event="offer_clicked">
   <SiteSymbol name={pageIdentity(path).symbol} />
   <h3>{entry.data.title}</h3>
   <p>{entry.data.summary}</p>

@@ -55,10 +55,10 @@ const starterPrompts = [
         Free, open-source shared workspace for programs, grants, volunteers, approvals, and frozen board reports — with full JSON export so your team can always leave.
       </p>
       <div class="qs-actions">
-        <a class="btn qs-btn-full" href="https://os.charitology.org/" target="_blank" rel="noopener">
+        <a class="btn qs-btn-full" href="https://os.charitology.org/" target="_blank" rel="noopener" data-vital-event="signup_started">
           Open Charity OS ↗
         </a>
-        <a class="btn btn-ghost qs-btn-full" href={url('/for-charities/free/')}>
+        <a class="btn btn-ghost qs-btn-full" href={url('/for-charities/free/')} data-vital-event="offer_clicked">
           65 free things, credits &amp; grants for charities
         </a>
       </div>
@@ -75,17 +75,17 @@ const starterPrompts = [
       </p>
       <div class="qs-endpoint" aria-label="Public MCP endpoint">
         <code>{mcpEndpoint}</code>
-        <button type="button" class="btn btn-ghost btn-small" data-copy-text={mcpEndpoint} data-copy-label="Copy MCP URL">
+        <button type="button" class="btn btn-ghost btn-small" data-copy-text={mcpEndpoint} data-copy-label="Copy MCP URL" data-vital-event="tool_used">
           Copy MCP URL
         </button>
       </div>
       <div class="qs-actions">
-        <a class="btn qs-btn-full" href="https://os.charitology.org/mcp.html" target="_blank" rel="noopener">
+        <a class="btn qs-btn-full" href="https://os.charitology.org/mcp.html" target="_blank" rel="noopener" data-vital-event="offer_clicked">
           Connect MCP in 30 seconds ↗
         </a>
         <div class="qs-inline-links">
-          <a class="btn btn-ghost btn-small" href={url('/llms.txt')}>Read /llms.txt</a>
-          <a class="btn btn-ghost btn-small" href={url('/api/v1/index.json')}>Public API JSON</a>
+          <a class="btn btn-ghost btn-small" href={url('/llms.txt')} data-vital-event="offer_clicked">Read /llms.txt</a>
+          <a class="btn btn-ghost btn-small" href={url('/api/v1/index.json')} data-vital-event="offer_clicked">Public API JSON</a>
         </div>
       </div>
     </article>
@@ -109,6 +109,7 @@ const starterPrompts = [
               class="btn btn-ghost btn-small"
               data-copy-text={item.prompt}
               data-copy-label="Copy prompt"
+              data-vital-event="tool_used"
             >
               Copy prompt
             </button>

@@ -1,5 +1,6 @@
 ---
 import Entry from '../../../layouts/Entry.astro';
+import CharityAlertsForm from '../../../components/CharityAlertsForm.astro';
 import { url } from '../../../lib/site';
 import PageSections from '../../../components/PageSections.astro';
 import SiteSymbol from '../../../components/SiteSymbol.astro';
@@ -124,8 +125,8 @@ const kindCounts = {
       {panel.boundary && <p>{panel.boundary}</p>}
       {panel.date && <p class="note">Captured on <time datetime={panel.date}>{panel.date}</time>.</p>}
       <p class="coverage-links">
-        <a class="identity-link" href={url(panel.route)}>{panel.label}</a>
-        {panel.fundingFlowRoute && panel.fundingFlowLabel && <a class="identity-link" data-source-symbol="split" href={url(panel.fundingFlowRoute)}>{panel.fundingFlowLabel}</a>}
+        <a class="identity-link" href={url(panel.route)} data-vital-event="offer_clicked">{panel.label}</a>
+        {panel.fundingFlowRoute && panel.fundingFlowLabel && <a class="identity-link" data-source-symbol="split" href={url(panel.fundingFlowRoute)} data-vital-event="offer_clicked">{panel.fundingFlowLabel}</a>}
         {panel.manifest && <a class="identity-link" data-source-symbol="document" href={url(panel.manifest)}>Source and coverage manifest</a>}
       </p>
     </li>)}
@@ -189,6 +190,9 @@ const kindCounts = {
   <h2 id="contribute">Help close a gap</h2>
   <p>Suggest a source with a public download, an identifier definition, a period, and published reuse terms. For a correction, use the link below and give the source record or organization identifier and the reported period. Use public source references when reporting an error.</p>
   <p><a href="https://github.com/theguysaccount/charitology/blob/main/docs/GLOBAL_CHARITY_INDEX.md">Read the reproducible build steps and priority list</a>.</p>
+  <div style="margin-top: 2rem;">
+    <CharityAlertsForm context="coverage" headingTag="h3" />
+  </div>
 </Entry>
 
 <style>
