@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import CharityAlertsForm from '../components/CharityAlertsForm.astro';
+import RegistryComparison from '../components/RegistryComparison.astro';
+import { absolute, url } from '../lib/site';
+import { GLOBAL_CHARITY_INDEX_PANELS, GLOBAL_CHARITY_INDEX_TOTAL_RECORDS } from '../lib/global-index-catalog';
+import { wave1, US_BASE, EW_BASE } from '../lib/registry-wave1';
+import { wave1b, SC_BASE, AU_BASE, CA_BASE } from '../lib/registry-wave1b';
+
+const jurisdictions = GLOBAL_CHARITY_INDEX_PANELS.length;
+const records = GLOBAL_CHARITY_INDEX_TOTAL_RECORDS.toLocaleString('en-US');
+const w = wave1();
+const b = wave1b();
+const usCount = w.us.length.toLocaleString('en-US');
+const ewCount = w.ew.length.toLocaleString('en-US');
+const w1bCount = (b.sc.length + b.au.length + b.ca.length).toLocaleString('en-US');
+
+const title = 'GuideStar Alternative: Free Nonprofit Registry and Form 990 Lookup';
+const description = `Looking for a free GuideStar (Candid) alternative? Charitology republishes ${records} official charity registry records from ${jurisdictions} jurisdictions, including IRS Form 990 dossiers, with sources and no paywall.`;
+
+const faqs: [string, string][] = [
+  [
+    'Is there a free alternative to GuideStar?',
+    `Yes. Charitology is free with no account. It republishes official charity registers from ${jurisdictions} jurisdictions (${records} dated records), including ${usCount} U.S. IRS Form 990 dossiers and ${ewCount} England and Wales Charity Commission dossiers. ProPublica Nonprofit Explorer is another free source for U.S. Form 990 filings and PDFs.`,
+  ],
+  [
+    'What happened to GuideStar?',
+    'GuideStar and Foundation Center combined in 2019 to form Candid. Candid continues to publish U.S. nonprofit profiles, Seals of Transparency, and nonprofit and foundation data, with free basic profiles and paid Pro and data products.',
+  ],
+  [
+    'How is Charitology different from GuideStar profiles?',
+    'Candid profiles combine IRS data with information nonprofits submit about themselves. Charitology shows only what government registers publish, exactly as filed, with the source file, record number and SHA-256 fingerprint for each dataset. It covers registers outside the United States too.',
+  ],
+  [
+    'Can I look up charities outside the United States?',
+    `Yes. Besides U.S. records, Charitology covers the Charity Commission for England and Wales, the Scottish Charity Regulator, the Australian Charities and Not-for-profits Commission, the Canada Revenue Agency and other national registers, with ${w1bCount} large-charity dossiers for Scotland, Australia and Canada alone.`,
+  ],
+  [
+    'Does Charitology rate charities or award seals?',
+    'No. Charitology publishes no ratings, rankings, seals or overhead scores. It keeps native currencies and shows missing values as missing rather than zero.',
+  ],
+  [
+    'Is there an API?',
+    'Yes. A public JSON API catalog and a read-only MCP server let researchers and AI agents query the same registry data. Both are free.',
+  ],
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Charitology Global Charity Index',
+    url: absolute('/record/charity-index/coverage/', Astro.site),
+    applicationCategory: 'ReferenceApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <header class="page-head">
+    <div class="wrap">
+      <Crumbs items={[{ label: 'GuideStar alternative' }]} />
+      <span class="eyebrow">Comparison</span>
+      <h1>A free GuideStar alternative for nonprofit registry records</h1>
+      <p class="lede">
+        Look up the official record for a charity in {jurisdictions} jurisdictions. Charitology republishes {records} dated
+        registry records exactly as governments publish them, with sources and no paywall.
+      </p>
+      <p class="btn-row">
+        <a class="btn" href={url('/record/charity-index/coverage/')} data-vital-event="tool_used">Browse the Global Charity Index</a>
+        <a class="btn btn-ghost" href={url(US_BASE)} data-vital-event="tool_used">U.S. Form 990 dossiers</a>
+      </p>
+    </div>
+  </header>
+
+  <div class="wrap section-tight">
+    <div class="prose">
+      <h2 id="direct-answer">Direct answer</h2>
+      <p>
+        GuideStar is now part of Candid, which publishes U.S. nonprofit profiles that mix IRS data with information charities
+        provide. Charitology is a free, open alternative when you need the government record itself, in the United States or
+        abroad.
+      </p>
+
+      <RegistryComparison headingId="comparison" heading="Charitology vs Candid (GuideStar), Charity Navigator, GiveWell and ProPublica" />
+
+      <h2 id="registers">Registers you can search</h2>
+      <ul>
+        <li><a href={url(US_BASE)}>United States</a>: {usCount} IRS Form 990 dossiers from the IRS EO BMF and IRS SOI extracts.</li>
+        <li><a href={url(EW_BASE)}>England and Wales</a>: {ewCount} Charity Commission dossiers.</li>
+        <li><a href={url(SC_BASE)}>Scotland</a>, <a href={url(AU_BASE)}>Australia</a> and <a href={url(CA_BASE)}>Canada</a>: {w1bCount} large-charity dossiers.</li>
+        <li><a href={url('/record/charity-index/coverage/')}>All {jurisdictions} jurisdictions</a> with coverage, identifiers and periods.</li>
+      </ul>
+
+      <h2 id="for-charities">For charities</h2>
+      <p>
+        Charities can use the free <a href="https://os.charitology.org/" data-vital-event="offer_clicked">Charity OS</a> back-office
+        workspace and the directory of <a href={url('/for-charities/free/')}>free software, credits and grants</a>. Comparing
+        ratings services instead? See the <a href={url('/charity-navigator-alternative/')}>Charity Navigator alternative</a> page.
+      </p>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      {
+        faqs.map(([q, a]) => (
+          <details class="cmp-faq">
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="wrap section-tight">
+    <CharityAlertsForm
+      context="record"
+      heading="Get alerts when charity registries refresh"
+      intro="Receive email updates when official registries refresh or new verified dossiers publish. No ads, no list sharing and no tracking cookies."
+    />
+  </div>
+</Base>
+
+<style>
+  .cmp-faq {
+    border-top: 1px solid var(--rule);
+    padding: 0.75rem 0;
+  }
+  .cmp-faq summary {
+    cursor: pointer;
+    font-weight: 600;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+</style>

@@ -193,6 +193,8 @@ export async function allPages(): Promise<PageInfo[]> {
     ["/tools/browser-extension/compatibility/", "Before You Give: browser compatibility", "Tools"],
     ["/tools/cost-effectiveness-model-kit/spreadsheet/", "Cost-effectiveness model kit spreadsheet guide", "Tools"],
     ["/tools/giving-dashboard/estimate/", "Giving Dashboard: conditional gift estimate", "Tools"],
+    ["/charity-navigator-alternative/", "Charity Navigator alternative: official registry data without ratings", "Comparisons"],
+    ["/guidestar-alternative/", "GuideStar alternative: free nonprofit registry and Form 990 lookup", "Comparisons"],
   ];
   for (const [path, title, section] of additionalRoutes) {
     pages.push({ path, title, section });

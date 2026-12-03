@@ -1,0 +1,130 @@
+---
+// Shared comparison table for the Charity Navigator and GuideStar alternative pages.
+// Charitology figures come from the live registry catalog; third-party rows describe publicly documented models only.
+import { GLOBAL_CHARITY_INDEX_PANELS, GLOBAL_CHARITY_INDEX_TOTAL_RECORDS } from '../lib/global-index-catalog';
+
+interface Props {
+  headingId: string;
+  heading: string;
+}
+
+const { headingId, heading } = Astro.props;
+const jurisdictions = GLOBAL_CHARITY_INDEX_PANELS.length;
+const records = GLOBAL_CHARITY_INDEX_TOTAL_RECORDS.toLocaleString('en-US');
+
+const rows: [string, string, string, string, string, string][] = [
+  [
+    'Charitology',
+    'Official registry records and verified dossiers republished as filed, funding-flow datasets, open JSON API and MCP server',
+    `${jurisdictions} jurisdictions, ${records} dated records`,
+    'Government registers: IRS EO BMF and Form 990 extracts, Charity Commission (England and Wales), OSCR, ACNC, CRA T3010 and other national registers',
+    'No ratings, rankings or overhead scores',
+    'Free; CC BY 4.0 data, no account, no cookies',
+  ],
+  [
+    'Charity Navigator',
+    'Ratings of U.S. charities under its Four Beacons framework',
+    'United States',
+    'IRS Form 990 plus information from charities',
+    'Yes, star ratings',
+    'Free to search; donor-supported',
+  ],
+  [
+    'Candid (GuideStar)',
+    'U.S. nonprofit profiles, Seals of Transparency, nonprofit and foundation data',
+    'Mainly United States',
+    'IRS data plus self-reported profiles',
+    'Seals reflect information shared, not performance',
+    'Free basic profiles; paid Pro and data products',
+  ],
+  [
+    'GiveWell',
+    'Cost-effectiveness research and a short list of recommended charities',
+    'Global health and poverty programs',
+    'Its own research, charity documents and academic evidence',
+    'Recommendations, not a registry',
+    'Free research',
+  ],
+  [
+    'ProPublica Nonprofit Explorer',
+    'Searchable U.S. tax-exempt filings, Form 990 data and PDFs',
+    'United States',
+    'IRS Form 990 filings',
+    'No',
+    'Free, no account',
+  ],
+];
+---
+
+<h2 id={headingId}>{heading}</h2>
+<div class="cmp-scroll">
+  <table class="cmp-table">
+    <caption>Charity data services compared by what they publish, where the data comes from, and cost</caption>
+    <thead>
+      <tr>
+        <th scope="col">Service</th>
+        <th scope="col">What it publishes</th>
+        <th scope="col">Scope</th>
+        <th scope="col">Primary source</th>
+        <th scope="col">Ratings</th>
+        <th scope="col">Cost and access</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map(([name, ...cells]) => (
+          <tr>
+            <th scope="row">{name}</th>
+            {cells.map((cell) => (
+              <td>{cell}</td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+<p class="cmp-note">
+  Third-party rows summarize publicly documented models as of December 2026. Check each service for its current method.
+</p>
+
+<style>
+  .cmp-scroll {
+    overflow-x: auto;
+    margin: 1rem 0 0.5rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+  }
+  .cmp-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .cmp-table caption {
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+  }
+  .cmp-table th,
+  .cmp-table td {
+    padding: 0.6rem 0.75rem;
+    border-top: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .cmp-table thead th {
+    background: var(--bg-2);
+    font-weight: 600;
+  }
+  .cmp-table tbody tr:first-child {
+    background: var(--accent-wash);
+  }
+  .cmp-note {
+    font-size: 0.85rem;
+    color: var(--ink-3);
+  }
+</style>

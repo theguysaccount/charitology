@@ -1,0 +1,152 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import CharityAlertsForm from '../components/CharityAlertsForm.astro';
+import RegistryComparison from '../components/RegistryComparison.astro';
+import { absolute, url } from '../lib/site';
+import { GLOBAL_CHARITY_INDEX_PANELS, GLOBAL_CHARITY_INDEX_TOTAL_RECORDS } from '../lib/global-index-catalog';
+import { wave1, US_BASE, EW_BASE } from '../lib/registry-wave1';
+import { wave1b, SC_BASE, AU_BASE, CA_BASE } from '../lib/registry-wave1b';
+
+const jurisdictions = GLOBAL_CHARITY_INDEX_PANELS.length;
+const records = GLOBAL_CHARITY_INDEX_TOTAL_RECORDS.toLocaleString('en-US');
+const w = wave1();
+const b = wave1b();
+const usCount = w.us.length.toLocaleString('en-US');
+const ewCount = w.ew.length.toLocaleString('en-US');
+const w1bCount = (b.sc.length + b.au.length + b.ca.length).toLocaleString('en-US');
+
+const title = 'Charity Navigator Alternative: Official Registry Data Without Ratings';
+const description = `Charitology is a free Charity Navigator alternative for primary data: ${records} official charity registry records across ${jurisdictions} jurisdictions, IRS Form 990 dossiers, and no star ratings. Compared with Candid, GiveWell and ProPublica.`;
+
+const faqs: [string, string][] = [
+  [
+    'What is a good Charity Navigator alternative?',
+    `It depends on what you need. If you want the underlying public record rather than a rating, Charitology republishes official charity registers from ${jurisdictions} jurisdictions (${records} dated records), including ${usCount} U.S. IRS Form 990 dossiers, with the source file, record number and figures exactly as filed. ProPublica Nonprofit Explorer is the standard free source for U.S. Form 990 filings. GiveWell publishes cost-effectiveness research on a short list of recommended charities.`,
+  ],
+  [
+    'How is Charitology different from Charity Navigator?',
+    'Charity Navigator assigns star ratings to U.S. charities under its Four Beacons framework. Charitology does not rate, rank or score charities. It publishes registry figures as filed, keeps native currencies and missing values explicit, and covers registers outside the United States, including England and Wales, Scotland, Australia and Canada.',
+  ],
+  [
+    'Where does Charitology get its charity data?',
+    'From government registers: the IRS Exempt Organizations Business Master File and Form 990 extracts, the Charity Commission for England and Wales, the Scottish Charity Regulator, the Australian Charities and Not-for-profits Commission, the Canada Revenue Agency T3010 files, and other national registers. Each dataset has a manifest with source URLs, retrieval times and SHA-256 fingerprints.',
+  ],
+  [
+    'Does Charitology show overhead ratios?',
+    'No. In 2013 the leaders of GuideStar, Charity Navigator and the BBB Wise Giving Alliance published an open letter asking donors to stop treating overhead as a measure of performance. Charitology shows the reported figures and leaves interpretation to the reader.',
+  ],
+  [
+    'Is Charitology free?',
+    'Yes. Every page, dataset, the public JSON API and the read-only MCP server are free with no account and no cookies. Data is licensed CC BY 4.0.',
+  ],
+  [
+    'Can I use Charitology data in research or an app?',
+    'Yes. Use the public JSON API catalog or the read-only MCP server, credit Charitology, and keep each source register’s own attribution and reuse terms.',
+  ],
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Charitology Global Charity Index',
+    url: absolute('/record/charity-index/coverage/', Astro.site),
+    applicationCategory: 'ReferenceApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <header class="page-head">
+    <div class="wrap">
+      <Crumbs items={[{ label: 'Charity Navigator alternative' }]} />
+      <span class="eyebrow">Comparison</span>
+      <h1>A Charity Navigator alternative built on official registry data</h1>
+      <p class="lede">
+        Charitology republishes {records} dated records from official charity registers in {jurisdictions} jurisdictions,
+        exactly as filed, with no star ratings. Look up the public record behind a charity before you give.
+      </p>
+      <p class="btn-row">
+        <a class="btn" href={url('/record/charity-index/coverage/')} data-vital-event="tool_used">Browse the Global Charity Index</a>
+        <a class="btn btn-ghost" href={url(US_BASE)} data-vital-event="tool_used">U.S. Form 990 dossiers</a>
+      </p>
+    </div>
+  </header>
+
+  <div class="wrap section-tight">
+    <div class="prose">
+      <h2 id="direct-answer">Direct answer</h2>
+      <p>
+        Charity Navigator rates U.S. charities. Charitology is a different kind of tool: an open, multi-country reference that
+        shows the registry record itself. Use it when you want the filed figures, the source file and the registration status
+        rather than a score.
+      </p>
+
+      <RegistryComparison headingId="comparison" heading="Charitology vs Charity Navigator, Candid, GiveWell and ProPublica" />
+
+      <h2 id="what-you-can-check">What you can check on Charitology</h2>
+      <ul>
+        <li><a href={url(US_BASE)}>{usCount} U.S. IRS Form 990 dossiers</a> built from the IRS EO BMF and IRS SOI extracts.</li>
+        <li><a href={url(EW_BASE)}>{ewCount} England and Wales dossiers</a> from the Charity Commission register and annual returns.</li>
+        <li>
+          {w1bCount} large-charity dossiers from <a href={url(SC_BASE)}>Scotland (OSCR)</a>, <a href={url(AU_BASE)}>Australia (ACNC)</a>
+          and <a href={url(CA_BASE)}>Canada (CRA)</a>.
+        </li>
+        <li><a href={url('/record/funding-flows/')}>Public funding flows</a> such as tax-assignment designations and humanitarian funding gaps.</li>
+        <li><a href={url('/tools/')}>Free tools</a> for givers and charities, plus a <a href={url('/api/v1/index.json')}>public JSON API</a>.</li>
+      </ul>
+
+      <h2 id="when-to-use-which">When to use which service</h2>
+      <ul>
+        <li><strong>Charitology</strong> for primary registry records across countries, with sources you can verify.</li>
+        <li><strong>ProPublica Nonprofit Explorer</strong> for full U.S. Form 990 PDFs and filing history.</li>
+        <li><strong>Charity Navigator</strong> if you want its ratings of U.S. charities.</li>
+        <li><strong>Candid (GuideStar)</strong> for self-reported U.S. nonprofit profiles and foundation data.</li>
+        <li><strong>GiveWell</strong> for cost-effectiveness research on global health and poverty programs.</li>
+      </ul>
+      <p>
+        Comparing GuideStar specifically? Read the <a href={url('/guidestar-alternative/')}>GuideStar alternative</a> page.
+      </p>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      {
+        faqs.map(([q, a]) => (
+          <details class="cmp-faq">
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="wrap section-tight">
+    <CharityAlertsForm
+      context="record"
+      heading="Get alerts when charity registries refresh"
+      intro="Receive email updates when official registries refresh or new verified dossiers publish. No ads, no list sharing and no tracking cookies."
+    />
+  </div>
+</Base>
+
+<style>
+  .cmp-faq {
+    border-top: 1px solid var(--rule);
+    padding: 0.75rem 0;
+  }
+  .cmp-faq summary {
+    cursor: pointer;
+    font-weight: 600;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+</style>

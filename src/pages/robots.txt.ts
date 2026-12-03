@@ -1,7 +1,14 @@
 import type { APIRoute } from 'astro';
 import { absolute } from '../lib/site';
 
-export const GET: APIRoute = ({ site }) =>
-  new Response(`User-agent: *\nAllow: /\n\nSitemap: ${absolute('/sitemap.xml', site)}\n`, {
+// Explicit allowlist for AI crawlers. A crawler with its own group ignores `*`, so each group repeats the rules.
+const AI_CRAWLERS = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'Claude-Web', 'anthropic-ai', 'PerplexityBot', 'Google-Extended'];
+
+export const GET: APIRoute = ({ site }) => {
+  const groups = ['*', ...AI_CRAWLERS].map((agent) => `User-agent: ${agent}\nAllow: /\n`).join('\n');
+  // check-seo-discovery.mjs requires the exact `Sitemap: <origin+base>sitemap.xml` line.
+  const body = `${groups}\n# LLM guidance: ${absolute('/llms.txt', site)}\n\nSitemap: ${absolute('/sitemap.xml', site)}\n`;
+  return new Response(body, {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
+};
