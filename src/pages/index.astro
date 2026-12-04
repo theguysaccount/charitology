@@ -8,6 +8,7 @@ import SystemMap from '../components/SystemMap.astro';
 import { EVIDENCE, DEPTH } from '../lib/labels';
 import { conditionsInOrder, problemsInOrder, statusCounts } from '../lib/content';
 import { SITE, pad, url } from '../lib/site';
+import { getHubHreflangs } from '../lib/locales';
 import { getCollection } from 'astro:content';
 import figures from '../data/figures.json';
 import ecosystem from '../data/ecosystem.json';
@@ -35,9 +36,10 @@ const field = await Promise.all(
   }),
 );
 const giving = figures.usGiving;
+const hubHreflangs = getHubHreflangs(Astro.site);
 ---
 
-<Base>
+<Base hreflangs={hubHreflangs}>
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
