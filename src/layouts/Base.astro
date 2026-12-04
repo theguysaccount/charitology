@@ -12,6 +12,8 @@ import { buildStructuredData, type BreadcrumbInput } from '../lib/structured-dat
 interface Props {
   title?: string;
   description?: string;
+  lang?: string;
+  hreflangs?: Record<string, string>;
   noindex?: boolean;
   /** Exclude this page from site search (search results page, 404). */
   nosearch?: boolean;
@@ -21,7 +23,7 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
 }
 
-const { title, description = SITE.description, noindex = false, nosearch = false, identitySymbol, crumbs, jsonLd = [] } = Astro.props;
+const { title, description = SITE.description, lang = 'en', hreflangs, noindex = false, nosearch = false, identitySymbol, crumbs, jsonLd = [] } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const sitePath = Astro.url.pathname.slice(url('/').length - 1);
@@ -54,13 +56,16 @@ const ogVideo = Astro.url.pathname === url('/')
 ---
 
 <!doctype html>
-<html lang="en" prefix="og: https://ogp.me/ns#">
+<html lang={lang} prefix="og: https://ogp.me/ns#">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {hreflangs && Object.entries(hreflangs).map(([code, href]) => (
+      <link rel="alternate" hreflang={code} href={href} />
+    ))}
     {headingReserveCss && <style set:html={headingReserveCss} />}
     <link rel="stylesheet" href={url('/site-identities.css')} media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href={url('/site-identities.css')} /></noscript>

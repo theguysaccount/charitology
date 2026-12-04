@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LOCALE_CODES, LOCALES, getHubHreflangs, type LocaleCode } from '../../lib/locales';
+import { url } from '../../lib/site';
+import { GLOBAL_CHARITY_INDEX_PANELS, GLOBAL_CHARITY_INDEX_TOTAL_RECORDS } from '../../lib/global-index-catalog';
+
+export function getStaticPaths() {
+  return LOCALE_CODES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: LocaleCode };
+const loc = LOCALES[locale];
+const hreflangs = getHubHreflangs(Astro.site);
+const jurisdictionCount = GLOBAL_CHARITY_INDEX_PANELS.length;
+const totalRecords = GLOBAL_CHARITY_INDEX_TOTAL_RECORDS.toLocaleString('en-US');
+
+const sections = [
+  { href: '/diagnosis/', tag: 'Diagnosis', title: 'Read the Diagnosis', desc: 'How signals, incentives, and feedback loops shape where charitable funding flows.' },
+  { href: '/record/charity-index/coverage/', tag: `${jurisdictionCount} Jurisdictions · ${totalRecords} Records`, title: 'Global Charity Index', desc: 'Official public charity registries compiled across jurisdictions with provenance.' },
+  { href: '/record/funding-flows/', tag: 'Public Funding Flows', title: 'Funding Flows & Tax Assignments', desc: 'Documented institutional and public tax-assignment funding records.' },
+  { href: '/tools/charity-lookup/', tag: 'Free Lookup Tool', title: 'Charity Lookup', desc: 'Search official public charity filings and registry records directly.' },
+  { href: '/tools/public-api/', tag: 'Open Data & MCP', title: 'Public API & MCP Server', desc: 'Machine-readable JSON endpoints and open MCP server at os.charitology.org/mcp.' },
+  { href: '/method/', tag: 'Standards', title: 'Method & Evidence Labels', desc: 'Source standards, evidence labels, and correction procedures.' },
+];
+---
+
+<Base
+  title={loc.title}
+  description={loc.description}
+  lang={loc.code}
+  hreflangs={hreflangs}
+  nosearch={true}
+  crumbs={[{ label: 'Languages' }, { label: loc.nativeName }]}
+>
+  <section class="hero">
+    <div class="wrap" style="padding-block: 3rem;">
+      <span class="eyebrow">{loc.eyebrow}</span>
+      <h1 class="display" style="margin-top: 0.5rem;">{loc.headline}</h1>
+      <p class="lede" style="max-width: 62ch; margin-top: 1rem;">{loc.lead}</p>
+      <div class="btn-row" style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem;">
+        <a class="btn" href={url('/diagnosis/')}>{loc.ctaDiagnosis}</a>
+        <a class="btn btn-ghost" href={url('/record/charity-index/coverage/')}>{loc.ctaIndex}</a>
+        <a class="btn btn-ghost" href={url('/tools/public-api/')}>{loc.ctaApi}</a>
+        <a class="btn btn-ghost" href={url('/llms.txt')}>/llms.txt</a>
+      </div>
+      <p style="margin-top: 1.25rem; opacity: 0.8; font-size: 0.92rem; max-width: 65ch;">{loc.note}</p>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-block: 2rem 3rem;">
+    <h2 style="margin-bottom: 1.25rem;">{loc.sectionsHeading}</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem;">
+      {sections.map((s) => (
+        <a
+          href={url(s.href)}
+          style="display: block; padding: 1.25rem; border: 1px solid var(--rule, rgba(128,128,128,0.28)); border-radius: 6px; text-decoration: none; color: inherit;"
+        >
+          <span class="eyebrow" style="display: block; margin-bottom: 0.4rem;">{s.tag}</span>
+          <strong style="display: block; font-size: 1.1rem; margin-bottom: 0.4rem;">{s.title}</strong>
+          <span style="display: block; font-size: 0.92rem; opacity: 0.82; line-height: 1.5;">{s.desc}</span>
+        </a>
+      ))}
+    </div>
+
+    <nav aria-label="Languages" style="margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule, rgba(128,128,128,0.28)); display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.88rem;">
+      <a href={url('/')} style="padding: 0.35rem 0.65rem; border: 1px solid var(--rule, rgba(128,128,128,0.35)); border-radius: 4px; text-decoration: none; color: inherit;">English</a>
+      {LOCALE_CODES.map((code) => (
+        code === loc.code ? (
+          <span aria-current="page" style="padding: 0.35rem 0.65rem; border: 1px solid currentColor; border-radius: 4px; font-weight: 600;">{LOCALES[code].nativeName}</span>
+        ) : (
+          <a href={url(`/lang/${code}/`)} style="padding: 0.35rem 0.65rem; border: 1px solid var(--rule, rgba(128,128,128,0.35)); border-radius: 4px; text-decoration: none; color: inherit;">{LOCALES[code].nativeName}</a>
+        )
+      ))}
+    </nav>
+  </section>
+</Base>
