@@ -60,6 +60,7 @@ export const GET: APIRoute = ({ site }) => {
     '| Need | Charitology page | URL |',
     '| --- | --- | --- |',
     `| Find a project by task or system condition | Full roadmap | ${absolute('/roadmap/', site)} |`,
+    `| Lead a registry, Open Problem or Charity OS track | Step forward to lead | ${absolute('/lead/', site)} |`,
     `| Search published names, identifiers and spending lines | Charity dossier finder | ${absolute('/record/charity-dossiers/#find-dossier', site)} |`,
     `| Registry edition updates | RSS | ${absolute('/registry-updates.xml', site)} |`,
     `| Registry coverage across ${jurisdictions} jurisdictions | Global Charity Index coverage | ${absolute('/record/charity-index/coverage/', site)} |`,

@@ -1,0 +1,197 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import SiteSymbol from '../components/SiteSymbol.astro';
+import { SITE, url } from '../lib/site';
+
+const RSIO_VISION_JOIN_URL = 'https://rsio.org/vision#join';
+const COFOUNDATHON_APPLY_URL = 'https://persist.org/apply-to-cofoundathon';
+
+const STEWARD_TRACKS = [
+  {
+    symbol: 'globe' as const,
+    title: 'Registry & Data Stewards',
+    summary:
+      'Adopt an unindexed national or regional charity registry, build reproducible ingest pipelines, and publish dated source-fingerprinted dossiers.',
+    bullets: [
+      'Own official public-register ingestion for a country or state',
+      'Maintain reproducible SHA-256 verification and native-currency fidelity',
+      'Publish open datasets under CC BY 4.0 for researchers and AI agents',
+    ],
+  },
+  {
+    symbol: 'flask' as const,
+    title: 'Field & Open-Problem Leads',
+    summary:
+      'Take ownership of one of the Open Problems or Diagnosis conditions, coordinating public reviews, replication checks, and pre-registered forecasts.',
+    bullets: [
+      'Lead source verification on draft encyclopedia and case-study pages',
+      'Coordinate structured red-team critiques and public corrections',
+      'Publish transparent methodology notes and scored forecast questions',
+    ],
+  },
+  {
+    symbol: 'tools' as const,
+    title: 'Charity OS & Venture Operators',
+    summary:
+      'Build or lead open-source tools for nonprofits, donors, and grantmakers — or step forward to co-found mission-aligned public-utility software.',
+    bullets: [
+      'Extend Charity OS, the browser extension, or the read-only MCP server',
+      'Work directly with nonprofit teams testing practical workflows',
+      'Apply via Persist Ventures Co-Foundathon to operate a dedicated venture',
+    ],
+  },
+] as const;
+
+const LEAD_FAQS = [
+  {
+    q: 'How is leading Charitology different from opening a single GitHub pull request?',
+    a: 'Anyone can edit a page or submit a correction through GitHub on /contribute/. Stepping forward as a steward means taking sustained ownership of a registry jurisdiction, an Open Problem track, a local teaching chapter, or a Charity OS module.',
+  },
+  {
+    q: 'How do I submit an application to become a steward or founding operator?',
+    a: 'Use the official mission stewardship application at RSIO Vision (rsio.org/vision#join) to lead a Charitology research, data, or community track, or apply to the Persist Ventures Co-Foundathon (persist.org/apply-to-cofoundathon) to lead or co-found a full-time software venture.',
+  },
+  {
+    q: 'Does Charitology remain free, open-source, and independent of charity ratings?',
+    a: 'Yes. Content and datasets remain CC BY 4.0, code remains MIT, and Charitology publishes official registry records as filed with no paywall, no ads, and no overhead star ratings.',
+  },
+] as const;
+
+const leadFaqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: LEAD_FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+<Base
+  title="Step forward to lead"
+  description="Lead a Charitology registry jurisdiction, Open Problem track, or Charity OS module. Apply via RSIO Vision or Persist Ventures Co-Foundathon."
+  crumbs={[{ label: 'Lead' }]}
+  jsonLd={[leadFaqSchema]}
+>
+  <header class="page-head">
+    <div class="wrap">
+      <Crumbs items={[{ label: 'Step forward to lead' }]} />
+      <span class="eyebrow">Mission stewardship</span>
+      <h1>Step forward to lead Charitology</h1>
+      <p class="lede">
+        Charitology is built as a permanent public reference for how charity works as a system. We are looking for
+        stewards, engineers, and researchers willing to take sustained ownership of a registry, an Open Problem, or an
+        open tool.
+      </p>
+      <div class="btn-row hero-actions">
+        <a
+          class="btn"
+          href={RSIO_VISION_JOIN_URL}
+          rel="noopener"
+          data-vital-event="operator_applied"
+        >
+          Apply as a mission steward
+        </a>
+        <a
+          class="btn btn-ghost"
+          href={COFOUNDATHON_APPLY_URL}
+          rel="noopener"
+          data-vital-event="operator_applied"
+        >
+          Apply to Co-Foundathon
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="wrap section-tight">
+    <h2 id="tracks">Three stewardship tracks</h2>
+    <div class="grid">
+      {
+        STEWARD_TRACKS.map((track) => (
+          <article class="card">
+            <SiteSymbol name={track.symbol} />
+            <h3>{track.title}</h3>
+            <p>{track.summary}</p>
+            <ul role="list">
+              {track.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap section-tight">
+    <div class="split split-even">
+      <div class="prose">
+        <h2 id="first-30-days">What the first 30 days look like</h2>
+        <ol>
+          <li>
+            <strong>Declare a scope:</strong> Submit your background and chosen track through{' '}
+            <a href={RSIO_VISION_JOIN_URL} rel="noopener" data-vital-event="operator_applied">RSIO Vision</a> or{' '}
+            <a href={COFOUNDATHON_APPLY_URL} rel="noopener" data-vital-event="operator_applied">Persist Ventures Co-Foundathon</a>.
+          </li>
+          <li>
+            <strong>Select a verifiable milestone:</strong> Pick one unindexed registry, one Open Problem, or one item
+            from <a href={url('/roadmap/')}>the full roadmap</a> with clear primary sources.
+          </li>
+          <li>
+            <strong>Ship in public:</strong> Publish dated files, reproducible scripts, and open reviews directly in{' '}
+            <a href={SITE.repo} rel="noopener">the Charitology repository</a>.
+          </li>
+        </ol>
+      </div>
+      <div class="prose">
+        <h2 id="questions">Common questions</h2>
+        <dl>
+          {
+            LEAD_FAQS.map((item) => (
+              <>
+                <dt><strong>{item.q}</strong></dt>
+                <dd>{item.a}</dd>
+              </>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section-tight">
+    <div class="card">
+      <h2 id="apply">Ready to take ownership?</h2>
+      <p>
+        Apply via RSIO Vision to join Charitology mission stewardship, apply via Persist Ventures Co-Foundathon to lead a
+        dedicated venture, or start immediately with an open pull request on <a href={url('/contribute/')}>Contribute</a>.
+      </p>
+      <div class="btn-row">
+        <a
+          class="btn"
+          href={RSIO_VISION_JOIN_URL}
+          rel="noopener"
+          data-vital-event="operator_applied"
+        >
+          Join via RSIO Vision
+        </a>
+        <a
+          class="btn btn-ghost"
+          href={COFOUNDATHON_APPLY_URL}
+          rel="noopener"
+          data-vital-event="operator_applied"
+        >
+          Persist Co-Foundathon
+        </a>
+        <a class="btn btn-ghost" href={url('/contribute/')}>
+          Start on GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

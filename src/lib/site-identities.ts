@@ -170,6 +170,7 @@ export const sections: Section[] = [
   } },
   { path: '/newsletter/', symbol: 'mail', tone: 'wine', entries: { 'privacy': 'lock' } },
   { path: '/contribute/', symbol: 'people', tone: 'green', entries: { 'review': 'checks' } },
+  { path: '/lead/', symbol: 'hands', tone: 'green' },
   { path: '/roadmap/', symbol: 'map', tone: 'amber' },
   { path: '/manifesto/', symbol: 'flag', tone: 'wine' },
   { path: '/about/', symbol: 'compass', tone: 'slate' },
