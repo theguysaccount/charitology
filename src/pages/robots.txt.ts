@@ -5,7 +5,9 @@ import { absolute } from '../lib/site';
 const AI_CRAWLERS = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'Claude-Web', 'anthropic-ai', 'PerplexityBot', 'Google-Extended'];
 
 export const GET: APIRoute = ({ site }) => {
-  const groups = ['*', ...AI_CRAWLERS].map((agent) => `User-agent: ${agent}\nAllow: /\n`).join('\n');
+  const groups = ['*', ...AI_CRAWLERS]
+    .map((agent) => `User-agent: ${agent}\nAllow: /\nContent-Signal: ai-train=yes, search=yes, ai-input=yes\n`)
+    .join('\n');
   // check-seo-discovery.mjs requires the exact `Sitemap: <origin+base>sitemap.xml` line.
   const body = `${groups}\n# LLM guidance: ${absolute('/llms.txt', site)}\n\nSitemap: ${absolute('/sitemap.xml', site)}\nSitemap: ${absolute('/sitemap-locales.xml', site)}\n`;
   return new Response(body, {

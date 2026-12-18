@@ -2,6 +2,8 @@
 import '../styles/fonts.css';
 import '../styles/global.css';
 import '../styles/site-identity.css';
+import frauncesLatinUrl from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
+import sourceSerifLatinUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CharitologyProBanner from '../components/CharitologyProBanner.astro';
@@ -70,6 +72,8 @@ const ogVideo = Astro.url.pathname === url('/')
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="preload" href={frauncesLatinUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sourceSerifLatinUrl} as="font" type="font/woff2" crossorigin />
     {hreflangs && Object.entries(hreflangs).map(([code, href]) => (
       <link rel="alternate" hreflang={code} href={href} />
     ))}
@@ -140,18 +144,63 @@ const ogVideo = Astro.url.pathname === url('/')
       {sitePath.startsWith('/record/') && <CharitologyProBanner context="record" compact />}
     </main>
     <Footer />
-    <script is:inline>
+    <script is:inline define:vars={{ capiPublic: !localWork }}>
       (() => {
         const seen = new Set();
+        const capiRecent = new Map();
+        const isPublicHost = ['charitology.com', 'www.charitology.com', 'charitology.org'].includes(window.location.hostname);
+        const emitCapi = (eventName, payload) => {
+          if (!capiPublic || !isPublicHost) return;
+          const key = `${eventName}:${payload.content_name || ''}`;
+          const now = Date.now();
+          if (now - (capiRecent.get(key) || 0) < 450) return;
+          capiRecent.set(key, now);
+          setTimeout(() => {
+            try {
+              if (window.rsioAds && typeof window.rsioAds.track === 'function') {
+                window.rsioAds.track(eventName, payload);
+              }
+            } catch {}
+          }, 0);
+        };
         const trackOnce = (key, event, path) => {
           if (seen.has(key)) return;
           seen.add(key);
-          window.vital?.track?.(event, path || window.location.pathname);
+          const resolvedPath = path || window.location.pathname;
+          window.vital?.track?.(event, resolvedPath);
+          if (event === 'tool_used') {
+            emitCapi('ViewContent', { content_name: `tool_used:${resolvedPath}`.slice(0, 120) });
+          }
         };
+        const stripePriceFromLink = (href, vitalPath) => {
+          if (!href || !href.startsWith('https://buy.stripe.com/')) return 0;
+          if (/verified-profile-99|6oUfZigdIaocdPe4RDd7s3k/i.test(`${vitalPath} ${href}`)) return 99;
+          if (/data-pro-29|6oUcN61iO53SaD22Jvd7s3j/i.test(`${vitalPath} ${href}`)) return 29;
+          return 0;
+        };
+        document.addEventListener(
+          'click',
+          (e) => {
+            const target = e.target instanceof Element ? e.target.closest('[data-vital-event]') : null;
+            if (!target) return;
+            const vitalEvent = (target.getAttribute('data-vital-event') || '').trim();
+            const href = target instanceof HTMLAnchorElement ? target.href : target.getAttribute('href') || '';
+            const vitalPath = (target.getAttribute('data-vital-path') || window.location.pathname || '/').trim().slice(0, 120);
+            const stripeVal = stripePriceFromLink(href, vitalPath);
+            if (stripeVal > 0) {
+              emitCapi('InitiateCheckout', { content_name: vitalPath, currency: 'USD', value: stripeVal });
+            } else if (vitalEvent === 'signup_started' || vitalEvent === 'operator_applied' || vitalEvent === 'lead') {
+              emitCapi('Lead', { content_name: vitalPath, currency: 'USD', value: 0 });
+            } else if (vitalEvent === 'tool_used' || vitalEvent === 'offer_clicked' || vitalEvent === 'result_shared') {
+              emitCapi('ViewContent', { content_name: `${vitalEvent}:${vitalPath}`.slice(0, 120) });
+            }
+          },
+          { passive: true, capture: true },
+        );
         const isInteractiveToolForm = (el) =>
           Boolean(
             el?.closest?.(
-              '#search-form, [data-irs-form], [data-directory] form, [data-free-directory] form, [data-coverage-filter], #cl-form, #ct-form, #ic-form, [data-org-form], [data-dd-filters], .tool form, form[role="search"]',
+              '#search-form, [data-irs-form], [data-directory] form, [data-free-directory] form, [data-coverage-filter], [data-ff-filter], #cl-form, #ct-form, #ic-form, [data-org-form], [data-dd-filters], .tool form, form[role="search"]',
             ),
           );
         document.addEventListener(
