@@ -114,48 +114,7 @@ function organizationNode(site: URL | undefined) {
   };
 }
 
-function charitologyOfferCatalogNode(site: URL | undefined) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'OfferCatalog',
-    name: 'Charitology Pro Data & Verified Nonprofit Profiles',
-    url: absolute('/', site),
-    itemListElement: [
-      {
-        '@type': 'Offer',
-        name: 'Grant-Flow & 990 Data Pro',
-        price: '29',
-        priceCurrency: 'USD',
-        url: 'https://buy.stripe.com/6oUcN61iO53SaD22Jvd7s3j',
-      },
-      {
-        '@type': 'Offer',
-        name: 'Verified Nonprofit Impact Profile',
-        price: '99',
-        priceCurrency: 'USD',
-        url: 'https://buy.stripe.com/6oUfZigdIaocdPe4RDd7s3k',
-      },
-    ],
-  };
-}
-
-export function buildStructuredData(input: {
-  sitePath: string;
-  canonical: string;
-  site: URL | undefined;
-  title?: string;
-  description: string;
-  crumbs?: BreadcrumbInput[];
-}): Record<string, unknown>[] {
-  const nodes = buildCoreStructuredData(input);
-  const normalized = normalizePath(input.sitePath);
-  if (normalized === '/' || normalized === '/for-charities/free/' || normalized.startsWith('/record/')) {
-    nodes.push(charitologyOfferCatalogNode(input.site));
-  }
-  return nodes;
-}
-
-function buildCoreStructuredData({
+export function buildStructuredData({
   sitePath,
   canonical,
   site,
