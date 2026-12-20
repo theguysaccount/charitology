@@ -6,7 +6,6 @@ import frauncesLatinUrl from '@fontsource-variable/fraunces/files/fraunces-latin
 import sourceSerifLatinUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import CharitologyProBanner from '../components/CharitologyProBanner.astro';
 import { SITE, url } from '../lib/site';
 import { pageIdentity, type SymbolName } from '../lib/site-identities';
 import { scopeForPath } from '../lib/search-sections';
@@ -141,7 +140,6 @@ const ogVideo = Astro.url.pathname === url('/')
     <Header />
     <main id="main" data-site-home={Astro.url.pathname === url('/') ? '' : undefined} data-site-path={sitePath} data-site-symbol={identitySymbol ?? identity.symbol} data-site-tone={identity.tone} data-pagefind-filter={'section:' + scopeForPath(sitePath)} data-pagefind-meta="record_symbol[data-site-symbol], record_tone[data-site-tone]" data-pagefind-body={nosearch || noindex ? undefined : ''}>
       <slot />
-      {sitePath.startsWith('/record/') && <CharitologyProBanner context="record" compact />}
     </main>
     <Footer />
     <script is:inline define:vars={{ capiPublic: !localWork }}>
@@ -172,24 +170,14 @@ const ogVideo = Astro.url.pathname === url('/')
             emitCapi('ViewContent', { content_name: `tool_used:${resolvedPath}`.slice(0, 120) });
           }
         };
-        const stripePriceFromLink = (href, vitalPath) => {
-          if (!href || !href.startsWith('https://buy.stripe.com/')) return 0;
-          if (/verified-profile-99|6oUfZigdIaocdPe4RDd7s3k/i.test(`${vitalPath} ${href}`)) return 99;
-          if (/data-pro-29|6oUcN61iO53SaD22Jvd7s3j/i.test(`${vitalPath} ${href}`)) return 29;
-          return 0;
-        };
         document.addEventListener(
           'click',
           (e) => {
             const target = e.target instanceof Element ? e.target.closest('[data-vital-event]') : null;
             if (!target) return;
             const vitalEvent = (target.getAttribute('data-vital-event') || '').trim();
-            const href = target instanceof HTMLAnchorElement ? target.href : target.getAttribute('href') || '';
             const vitalPath = (target.getAttribute('data-vital-path') || window.location.pathname || '/').trim().slice(0, 120);
-            const stripeVal = stripePriceFromLink(href, vitalPath);
-            if (stripeVal > 0) {
-              emitCapi('InitiateCheckout', { content_name: vitalPath, currency: 'USD', value: stripeVal });
-            } else if (vitalEvent === 'signup_started' || vitalEvent === 'operator_applied' || vitalEvent === 'lead') {
+            if (vitalEvent === 'signup_started' || vitalEvent === 'operator_applied' || vitalEvent === 'lead') {
               emitCapi('Lead', { content_name: vitalPath, currency: 'USD', value: 0 });
             } else if (vitalEvent === 'tool_used' || vitalEvent === 'offer_clicked' || vitalEvent === 'result_shared') {
               emitCapi('ViewContent', { content_name: `${vitalEvent}:${vitalPath}`.slice(0, 120) });
