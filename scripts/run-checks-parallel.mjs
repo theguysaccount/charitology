@@ -1,7 +1,8 @@
 // Runs the same checks as `npm run check`, several at a time.
 //
-//   node scripts/run-checks-parallel.mjs
-//   node scripts/run-checks-parallel.mjs --list    print the checks and stop
+//   node scripts/run-checks-parallel.mjs                every check
+//   node scripts/run-checks-parallel.mjs --shard 1/2    half of them, for one of two CI machines
+//   node scripts/run-checks-parallel.mjs --list         print the checks and stop
 //
 // package.json stays the only list of checks. This file expands its "check" script, so a
 // check added there runs here too. Every check gets its own process, as it does in the
@@ -30,6 +31,14 @@ export function expandScript(scripts, name, parents = []) {
     if (/[|;&<>`$()]/.test(command)) throw new Error(`Cannot run "${command}" from "${name}" in parallel`);
     return [command];
   });
+}
+
+/** Deals commands out in turn, so slow neighbours in the list land on different machines. */
+export function pickShard(commands, shard = "1/1") {
+  const match = /^([1-9]\d*)\/([1-9]\d*)$/.exec(shard);
+  const [index, total] = match ? [Number(match[1]), Number(match[2])] : [];
+  if (!match || index > total) throw new Error(`--shard must look like 1/2, not "${shard}"`);
+  return commands.filter((_, position) => position % total === index - 1);
 }
 
 function run(command) {
@@ -69,14 +78,15 @@ export async function runAll(commands, workers, report = () => {}) {
 
 async function main(args) {
   // Throws on an unknown option, so a typo cannot quietly change what runs.
-  const { values } = parseArgs({ args, options: { list: { type: "boolean" } } });
+  const { values } = parseArgs({ args, options: { shard: { type: "string" }, list: { type: "boolean" } } });
   const { scripts } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  const commands = expandScript(scripts, "check");
+  const every = expandScript(scripts, "check");
+  const commands = pickShard(every, values.shard);
   if (values.list) return console.log(commands.join("\n"));
 
   const ci = process.env.GITHUB_ACTIONS === "true";
   const workers = availableParallelism();
-  console.log(`Running ${commands.length} checks, ${workers} at a time`);
+  console.log(`Running ${commands.length} of ${every.length} checks, ${workers} at a time`);
   const started = performance.now();
   const results = await runAll(commands, workers, ({ command, reason, seconds, output }, done) => {
     const title = `${reason ? "FAIL" : "ok"} ${command} (${seconds.toFixed(1)}s) [${done}/${commands.length}]`;
