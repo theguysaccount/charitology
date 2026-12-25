@@ -53,4 +53,4 @@ jobs:
       - name: Build (validates every entry against its schema)
         run: npm run build
       - name: Check content cross-references and links
-        run: npm run check
+        run: node scripts/run-checks-parallel.mjs
