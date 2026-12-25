@@ -24,7 +24,7 @@ jobs:
         suites:
           - recurrence
           - unit, profiles
-          - workflows 1/2, reminder
+          - workflows 1/2, check-in, reminder
           - workflows 2/2
     defaults:
       run:
@@ -101,7 +101,7 @@ jobs:
         # Node deals the files out between the two halves, new files included.
         run: node --test --test-concurrency=1 --test-shard=${{ contains(matrix.suites, '1/2') && '1/2' || '2/2' }} test-db/*.test.mjs
       - name: Exercise participant check-in using the closed PG17 CI profile
-        if: contains(matrix.suites, 'profiles')
+        if: contains(matrix.suites, 'check-in')
         env:
           CHECKIN_TEST_PROFILE: github-pg17-v1
         run: node --test --test-concurrency=1 test-db/participant-check-in.ci17.mjs
