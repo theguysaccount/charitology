@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request stops the run it replaces. Push runs always finish, because
+# each one checks the history of its own commits.
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   charity-os:
     name: Shared OS checks
@@ -28,7 +34,13 @@ jobs:
     uses: ./.github/workflows/model-reference-check.yml
 
   check:
+    name: check (${{ matrix.shard }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each machine builds the site and runs half of the content checks.
+        shard: [1/2, 2/2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,18 +51,24 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Verify immutable model bytes without claiming runtime conformance
+        if: matrix.shard == '1/2'
         run: node scripts/generate-model-engine-registry.mjs --check-integrity
       - name: Qualify the exact measured Linux model runtime
+        if: matrix.shard == '1/2'
         run: node scripts/check-model-runtime.mjs
       - name: Verify exact committed publication history
+        if: matrix.shard == '1/2'
         run: npm run check:publication-history
       - name: Verify exact committed observation history
+        if: matrix.shard == '1/2'
         run: npm run check:observations-history
       - name: Verify exact committed directory Resource history
+        if: matrix.shard == '1/2'
         run: npm run check:directory-resources-history
       - name: Verify exact committed Disaster Desk history
+        if: matrix.shard == '1/2'
         run: npm run check:disasters-history
       - name: Build (validates every entry against its schema)
         run: npm run build
       - name: Check content cross-references and links
-        run: npm run check
+        run: node scripts/run-checks-parallel.mjs --shard ${{ matrix.shard }}

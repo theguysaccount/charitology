@@ -84,7 +84,7 @@ jobs:
           SITE_URL: https://charitology.com
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - name: Check content and links
-        run: npm run check
+        run: node scripts/run-checks-parallel.mjs
         env:
           SITE_URL: https://charitology.com
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
