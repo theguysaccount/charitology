@@ -9,17 +9,23 @@ permissions:
 
 jobs:
   charity-os:
-    name: Unit, browser-model and isolated Postgres tests (${{ matrix.lane }})
+    name: Unit, browser-model and isolated Postgres tests (${{ matrix.suites }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       # Let every lane finish, so one failure does not hide another.
       fail-fast: false
       matrix:
-        # Each lane is its own machine with its own Postgres. The suites watch
-        # database-wide activity and create cluster-wide roles, so two of them
-        # must never share a server.
-        lane: [unit, workflows-1, workflows-2, workflows-3, profiles, recurrence, reminder]
+        # Each entry is its own machine with its own Postgres. The suites watch
+        # database-wide activity and create cluster-wide roles, so they run one
+        # after another on a server and never share one across machines.
+        # Recurrence takes the longest and cannot be split. The rest are grouped
+        # to finish at about the same time as it does.
+        suites:
+          - recurrence
+          - unit, profiles
+          - workflows 1/2, reminder
+          - workflows 2/2
     defaults:
       run:
         working-directory: services/charity-os
@@ -59,7 +65,7 @@ jobs:
       - name: Install locked OS dependencies
         run: npm ci
       - name: Check browser entry syntax and execute server/browser-model regressions
-        if: matrix.lane == 'unit'
+        if: contains(matrix.suites, 'unit')
         run: |
           node --check public/app.js
           node --check public/intake.js
@@ -68,7 +74,6 @@ jobs:
           node --check public/learning.js
           npm test
       - name: Create a separate constrained application role
-        if: matrix.lane != 'unit'
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
           CREATE ROLE os_test_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS PASSWORD 'ci-app-only-password';
@@ -88,37 +93,35 @@ jobs:
           GRANT CONNECT,CREATE ON DATABASE charitology_os_ci TO os_reminder_ci_owner;
           SQL
       - name: Exercise real Postgres, Better Auth and tenant workflows
-        if: startsWith(matrix.lane, 'workflows-')
+        if: contains(matrix.suites, 'workflows')
         # The fixture migrates a random temporary schema with the owner, grants
         # only data/sequence access to os_test_app, asserts no superuser/BYPASSRLS,
         # uses synthetic recipients and a mocked mailer, and drops its schema.
         # Do not use npm run test:db: that local command loads private .env.local.
-        # Node deals the files out across the three workflows lanes, new files included.
-        env:
-          LANE: ${{ matrix.lane }}
-        run: node --test --test-concurrency=1 --test-shard="${LANE#workflows-}/3" test-db/*.test.mjs
+        # Node deals the files out between the two halves, new files included.
+        run: node --test --test-concurrency=1 --test-shard=${{ contains(matrix.suites, '1/2') && '1/2' || '2/2' }} test-db/*.test.mjs
       - name: Exercise participant check-in using the closed PG17 CI profile
-        if: matrix.lane == 'profiles'
+        if: contains(matrix.suites, 'profiles')
         env:
           CHECKIN_TEST_PROFILE: github-pg17-v1
         run: node --test --test-concurrency=1 test-db/participant-check-in.ci17.mjs
       - name: Exercise atomic group bookings using the closed PG17 CI profile
-        if: matrix.lane == 'profiles'
+        if: contains(matrix.suites, 'profiles')
         env:
           GROUP_TEST_PROFILE: github-group-pg17-v1
         run: node --test --test-concurrency=1 test-db/participation-groups.ci17.mjs
       - name: Exercise aggregate FIELD imports using the closed PG17 CI profile
-        if: matrix.lane == 'profiles'
+        if: contains(matrix.suites, 'profiles')
         env:
           FIELD_TEST_PROFILE: github-field-pg17-v1
         run: node --test --test-concurrency=1 test-db/field-responses.ci17.mjs
       - name: Exercise contact reconciliation using the closed PG17 CI profile
-        if: matrix.lane == 'profiles'
+        if: contains(matrix.suites, 'profiles')
         env:
           CRM_TEST_PROFILE: github-crm-pg17-v1
         run: node --test --test-concurrency=1 test-db/contact-reconciliation.ci17.mjs
       - name: Exercise finite occurrence drafts using the closed PG17 CI profile
-        if: matrix.lane == 'recurrence'
+        if: contains(matrix.suites, 'recurrence')
         env:
           RECURRENCE_TEST_PROFILE: github-recurrence-pg17-v1
           RECURRENCE_RESULTS_ROOT: ${{ runner.temp }}
@@ -128,7 +131,7 @@ jobs:
           await runRecurrenceCi17();
           JS
       - name: Exercise participant reminder commands, capacity and worker using the closed PG17 profile
-        if: matrix.lane == 'reminder'
+        if: contains(matrix.suites, 'reminder')
         env:
           REMINDER_TEST_PROFILE: github-reminder-pg17-v1
           REMINDER_RESULTS_ROOT: ${{ runner.temp }}
@@ -138,7 +141,7 @@ jobs:
           await runReminderCi17();
           JS
       - name: Retain fictional reminder database evidence, including failed cases
-        if: always() && matrix.lane == 'reminder'
+        if: always() && contains(matrix.suites, 'reminder')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reminder-pg17-${{ github.run_id }}-${{ github.run_attempt }}
