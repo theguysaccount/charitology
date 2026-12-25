@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request stops the run it replaces. Push runs always finish, because
+# each one checks the history of its own commits.
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   charity-os:
     name: Shared OS checks
